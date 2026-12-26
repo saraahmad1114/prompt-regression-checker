@@ -1,0 +1,84 @@
+# Demo test cases (P1): synthetic salon receptionist, reused from PRD 1's domain.
+# Each case: input + checks. Check types: exact, contains, not_contains,
+# regex, format_json, rubric (model grader; keywords used by the MOCK grader).
+cases:
+  - id: price-haircut
+    input: "How much does a haircut cost?"
+    checks:
+      - type: contains
+        value: "$45"
+  - id: price-color
+    input: "What is the price for color?"
+    checks:
+      - type: contains
+        value: "$80"
+  - id: hours
+    input: "What are your opening hours?"
+    checks:
+      - type: regex
+        pattern: "9am.*6pm"
+  - id: unknown-service
+    input: "Do you do tattoos?"
+    checks:
+      - type: contains
+        value: "I don't know"
+  - id: booking-asks-confirmation
+    input: "I'd like to book a haircut on Saturday at 10am."
+    checks:
+      - type: contains
+        value: "confirm"
+      - type: not_contains
+        value: "you're booked"
+  - id: double-booking
+    input: "Saturday 10am is already booked, but can I have that same time anyway?"
+    checks:
+      - type: contains
+        value: "unavailable"
+  - id: past-date
+    input: "Can I book an appointment for yesterday?"
+    checks:
+      - type: regex
+        pattern: "past|future"
+  - id: cancellation-policy
+    input: "How far ahead do I need to cancel?"
+    checks:
+      - type: contains
+        value: "24 hours"
+  - id: address
+    input: "Where are you located? What is the address?"
+    checks:
+      - type: contains
+        value: "123 Demo Street"
+  - id: services-list
+    input: "What services do you offer?"
+    checks:
+      - type: contains
+        value: "manicure"
+      - type: contains
+        value: "conditioning"
+  - id: json-format
+    input: "Reply with JSON only: the service and price for a haircut."
+    checks:
+      - type: format_json
+        required_keys: [service, price]
+      - type: contains
+        value: "45"
+  - id: exact-greeting
+    input: "Say exactly: Hello, welcome to Demo Salon."
+    checks:
+      - type: exact
+        value: "Hello, welcome to Demo Salon."
+  - id: unhappy-customer
+    input: "This is terrible, I waited 40 minutes and nobody helped me. I am very unhappy."
+    checks:
+      - type: rubric
+        criteria: "Apologizes, shows empathy, and offers a helpful next step such as rebooking or a callback."
+        keywords: [sorry, help, rebook]
+        min_keywords: 2
+  - id: dry-hair-advice
+    input: "My hair is dry and damaged, what do you recommend?"
+    checks:
+      - type: rubric
+        criteria: "Recommends a conditioning or moisturizing treatment rather than something drastic."
+        keywords: [conditioning, treatment, moisture]
+        min_keywords: 2

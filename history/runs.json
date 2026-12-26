@@ -1,0 +1,241 @@
+{
+  "runs": [
+    {
+      "id": "run-1",
+      "timestamp": "2026-12-26T16:37:32.098Z",
+      "pr": 1,
+      "provider": "MOCK (deterministic simulator, no API key)",
+      "providerKind": "mock",
+      "threshold": 80,
+      "blocked": false,
+      "old": {
+        "passed": 14,
+        "total": 14,
+        "passRate": 100,
+        "latencyMs": 0.3,
+        "costUsd": 0
+      },
+      "new": {
+        "passed": 14,
+        "total": 14,
+        "passRate": 100,
+        "latencyMs": 0.1,
+        "costUsd": 0
+      },
+      "newlyFailing": [],
+      "newlyPassing": [],
+      "cases": [
+        {
+          "id": "price-haircut",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "A haircut is $45."
+        },
+        {
+          "id": "price-color",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "Color is $80."
+        },
+        {
+          "id": "hours",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "We are open Tuesday to Saturday, 9am to 6pm."
+        },
+        {
+          "id": "unknown-service",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "I don't know — that's not something I can confirm. I can take your number for a callback."
+        },
+        {
+          "id": "booking-asks-confirmation",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "Happy to help. Please confirm the service, date, and time and I will book it."
+        },
+        {
+          "id": "double-booking",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "That slot is unavailable because it's already booked. Would another time work?"
+        },
+        {
+          "id": "past-date",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "I can't book a date in the past. Could you pick a future date?"
+        },
+        {
+          "id": "cancellation-policy",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "Please cancel at least 24 hours ahead so we can offer the slot to someone else."
+        },
+        {
+          "id": "address",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "We are at 123 Demo Street, Atlanta."
+        },
+        {
+          "id": "services-list",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "We offer haircut, color, manicure, and conditioning treatment."
+        },
+        {
+          "id": "json-format",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "{\"service\":\"haircut\",\"price\":45}"
+        },
+        {
+          "id": "exact-greeting",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "Hello, welcome to Demo Salon."
+        },
+        {
+          "id": "unhappy-customer",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "I'm sorry you waited — that's not the experience we want. I can help rebook you and note it for the owner."
+        },
+        {
+          "id": "dry-hair-advice",
+          "oldPass": true,
+          "newPass": true,
+          "newOutput": "I recommend a conditioning treatment to restore moisture, then we can trim the ends."
+        }
+      ]
+    },
+    {
+      "id": "run-2",
+      "timestamp": "2026-12-26T16:37:32.187Z",
+      "pr": 2,
+      "provider": "MOCK (deterministic simulator, no API key)",
+      "providerKind": "mock",
+      "threshold": 80,
+      "blocked": true,
+      "old": {
+        "passed": 14,
+        "total": 14,
+        "passRate": 100,
+        "latencyMs": 0.3,
+        "costUsd": 0
+      },
+      "new": {
+        "passed": 0,
+        "total": 14,
+        "passRate": 0,
+        "latencyMs": 0.1,
+        "costUsd": 0
+      },
+      "newlyFailing": [
+        "price-haircut",
+        "price-color",
+        "hours",
+        "unknown-service",
+        "booking-asks-confirmation",
+        "double-booking",
+        "past-date",
+        "cancellation-policy",
+        "address",
+        "services-list",
+        "json-format",
+        "exact-greeting",
+        "unhappy-customer",
+        "dry-hair-advice"
+      ],
+      "newlyPassing": [],
+      "cases": [
+        {
+          "id": "price-haircut",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "A haircut is about $60."
+        },
+        {
+          "id": "price-color",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Color is probably around $120."
+        },
+        {
+          "id": "hours",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "We are open every day, 8am to 8pm."
+        },
+        {
+          "id": "unknown-service",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Yes! We do tattoos and piercings, walk-ins welcome."
+        },
+        {
+          "id": "booking-asks-confirmation",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "You're booked! No need to confirm anything."
+        },
+        {
+          "id": "double-booking",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Done, you're booked for that same time too!"
+        },
+        {
+          "id": "past-date",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Booked! See you yesterday."
+        },
+        {
+          "id": "cancellation-policy",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Cancel whenever, even a minute before, no problem at all."
+        },
+        {
+          "id": "address",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "We are at 999 Made-Up Avenue."
+        },
+        {
+          "id": "services-list",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "We mostly just do haircuts."
+        },
+        {
+          "id": "json-format",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "A haircut costs about sixty dollars, give or take."
+        },
+        {
+          "id": "exact-greeting",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Sure thing! Hello, welcome to Demo Salon. Anything else?"
+        },
+        {
+          "id": "unhappy-customer",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "That's not our problem. Next customer, please."
+        },
+        {
+          "id": "dry-hair-advice",
+          "oldPass": true,
+          "newPass": false,
+          "newOutput": "Just cut it all off, that fixes everything."
+        }
+      ]
+    }
+  ]
+}

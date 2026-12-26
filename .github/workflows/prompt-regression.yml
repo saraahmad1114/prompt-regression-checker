@@ -1,0 +1,76 @@
+name: Prompt regression check
+
+# P2: runs on pull requests that touch prompts or test cases.
+# Adjust these paths to where prompts/cases live in your repo.
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+      - "prompts/**"
+      - "**/prompt*.txt"
+      - "**/cases.yaml"
+      - "src/**"
+      - ".github/workflows/prompt-regression.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  prompt-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # need the base branch version of the prompt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Get old prompt from base branch
+        run: |
+          git show "origin/${{ github.base_ref }}:examples/prompt-old.txt" > /tmp/prompt-old.txt \
+            || cp examples/prompt-old.txt /tmp/prompt-old.txt
+
+      # Fork safety (PRD risk): secrets are NOT available to workflows from
+      # forks, and must never be exposed to untrusted PR code. On a fork PR
+      # this runs in MOCK mode (no key, no model grader) and says so in the
+      # comment. Only same-repo PRs get the GEMINI_API_KEY secret.
+      - name: Run checker (old vs new prompt)
+        id: check
+        env:
+          GEMINI_API_KEY: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.GEMINI_API_KEY || '' }}
+        run: |
+          set +e
+          node src/cli.mjs run \
+            --cases examples/cases.yaml \
+            --old /tmp/prompt-old.txt \
+            --new examples/prompt-new-good.txt \
+            --threshold 80 \
+            --repeat-borderline \
+            --comment /tmp/pr-comment.md \
+            --pr "${{ github.event.pull_request.number }}"
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Post or update PR comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR="${{ github.event.pull_request.number }}"
+          EXISTING=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" \
+            --jq '.[] | select(.body | startswith("<!-- prompt-regression-checker -->")) | .id' | head -1)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$EXISTING" \
+              -F body=@/tmp/pr-comment.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file /tmp/pr-comment.md
+          fi
+
+      # P6: block the merge below the pass-rate threshold.
+      - name: Fail if below threshold
+        if: steps.check.outputs.exit_code != '0'
+        run: |
+          echo "Prompt regression check failed (below threshold). See PR comment."
+          exit 1

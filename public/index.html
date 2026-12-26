@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt regression — run history</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:16px;max-width:760px;margin-inline:auto;line-height:1.45}
+  h1{font-size:1.3rem} .run{border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}
+  .blocked{color:#b00020;font-weight:700}.ok{color:#137333;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:4px;text-align:left;border-bottom:1px solid #eee}
+  .muted{color:#666;font-size:.85rem} select{font-size:1rem;padding:6px;max-width:100%}
+  @media (prefers-color-scheme:dark){body{background:#111;color:#eee}.run{border-color:#444}td,th{border-color:#333}.muted{color:#aaa}}
+</style>
+</head>
+<body>
+<h1>Prompt regression — run history</h1>
+<p class="muted">Static page (P7, $0 substitute for Next.js — see README). Reads
+<code>history/runs.json</code>. Synthetic demo data only. MOCK runs are labeled.</p>
+<label>Filter by PR:
+  <select id="prFilter"><option value="">All runs</option></select>
+</label>
+<div id="runs">Loading…</div>
+<script>
+async function load() {
+  let data = null;
+  for (const url of ['history/runs.json', '../history/runs.json']) {
+    try { const r = await fetch(url); if (r.ok) { data = await r.json(); break; } } catch {}
+  }
+  const el = document.getElementById('runs');
+  if (!data?.runs?.length) { el.textContent = 'No runs found in history/runs.json yet.'; return; }
+  const prs = [...new Set(data.runs.map(r => r.pr).filter(v => v != null))];
+  const sel = document.getElementById('prFilter');
+  for (const pr of prs) sel.insertAdjacentHTML('beforeend', `<option value="${pr}">PR #${pr}</option>`);
+  const render = () => {
+    const wanted = sel.value;
+    const runs = data.runs.filter(r => !wanted || String(r.pr) === wanted).slice().reverse();
+    el.innerHTML = runs.map(r => `
+      <section class="run">
+        <div><strong>${r.id}</strong> · ${new Date(r.timestamp).toLocaleString()}
+          ${r.pr != null ? '· PR #' + r.pr : ''}</div>
+        <div class="${r.blocked ? 'blocked' : 'ok'}">${r.blocked ? '❌ Blocked' : '✅ Passed'}
+          — new ${r.new.passed}/${r.new.total} (${r.new.passRate}%) vs old ${r.old.passed}/${r.old.total} (${r.old.passRate}%), threshold ${r.threshold}%</div>
+        <div class="muted">${r.provider} · new latency ${r.new.latencyMs} ms · est. cost $${Number(r.new.costUsd).toFixed(6)}
+          · newly failing: ${r.newlyFailing.join(', ') || 'none'}</div>
+        <table><tr><th>Case</th><th>Old</th><th>New</th></tr>
+        ${r.cases.map(c => `<tr><td>${c.id}</td><td>${c.oldPass ? '✅' : '❌'}</td><td>${c.newPass ? '✅' : '❌'}</td></tr>`).join('')}
+        </table>
+      </section>`).join('') || '<p>No runs for that PR.</p>';
+  };
+  sel.addEventListener('change', render);
+  render();
+}
+load();
+</script>
+</body>
+</html>
